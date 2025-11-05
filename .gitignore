@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Output
+output/
+intelligence_output/
+*.json
+*.csv
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Test output
+tests/test_output/
+
+# Model cache
+.cache/
+models/

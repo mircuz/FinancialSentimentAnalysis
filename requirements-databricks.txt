@@ -1,0 +1,68 @@
+# Databricks Requirements - FinBERT Only
+# Install with: %pip install -r requirements-databricks.txt --quiet
+# REQUIRES: GPU-enabled Databricks cluster (g4dn.xlarge or better)
+# Runtime: 13.3 LTS ML or higher recommended
+
+# ============================================
+# WEB SCRAPING & DATA EXTRACTION
+# ============================================
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml[html_clean]>=4.9.0       # Include html_clean for proper HTML parsing
+feedparser>=6.0.10            # RSS feed parsing (REQUIRED)
+trafilatura>=1.6.0            # Article extraction
+python-dateutil>=2.8.2        # Date parsing (REQUIRED)
+
+# ============================================
+# SENTIMENT ANALYSIS - FinBERT (Production Grade)
+# ============================================
+# FinBERT provides superior financial sentiment analysis
+# First run will download ~500MB model from HuggingFace
+transformers>=4.35.0          # Hugging Face transformers (REQUIRED)
+torch>=2.0.0                  # PyTorch backend (REQUIRED)
+sentencepiece>=0.1.99         # Tokenizer support (REQUIRED)
+
+# ============================================
+# UTILITIES
+# ============================================
+tqdm>=4.66.0                  # Progress bars (REQUIRED)
+python-dotenv>=1.0.0          # Environment variables
+
+# ============================================
+# DATA PROCESSING
+# ============================================
+# These are already available in Databricks Runtime
+# pandas>=2.0.0
+# numpy>=1.24.0
+# pyspark>=3.4.0
+
+# ============================================
+# CLUSTER REQUIREMENTS
+# ============================================
+# Node Type: GPU-enabled (recommended)
+#   - g4dn.xlarge (AWS) - 1 GPU, 16GB RAM
+#   - g4dn.2xlarge (AWS) - 1 GPU, 32GB RAM
+#   - Standard_NC6s_v3 (Azure) - 1 GPU
+#
+# Runtime: Databricks 13.3 LTS ML or higher
+#
+# Driver: 8GB+ memory recommended
+# Workers: 1-2 GPU nodes for parallel processing
+
+# ============================================
+# INSTALLATION NOTES
+# ============================================
+# 1. Create GPU cluster with ML runtime
+# 2. Run in notebook: %pip install -r requirements-databricks.txt --quiet
+# 3. Run: dbutils.library.restartPython()
+# 4. First run downloads FinBERT model (~500MB)
+# 5. Subsequent runs use cached model
+
+# ============================================
+# PERFORMANCE NOTES
+# ============================================
+# - FinBERT processes ~10-20 articles/second on GPU
+# - First inference is slower (model loading)
+# - Use batch processing for 100+ articles
+# - Model cached across notebook sessions
+
