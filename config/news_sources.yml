@@ -1,0 +1,169 @@
+# ============================================================================
+# NEWS SOURCES CONFIGURATION
+# ============================================================================
+# Single source of truth for all news sources used in the pipeline
+# Both incremental and historical pipelines read from this file
+#
+# To add a new source:
+#   1. Add entry below with name, url, category, and enabled flag
+#   2. Run pipeline - it will automatically pick up the new source
+#
+# To disable a source:
+#   1. Set enabled: false
+#   2. Source will be skipped in all pipelines
+# ============================================================================
+
+sources:
+  # =========================================================================
+  # CRYPTO-NATIVE SOURCES (6 sources)
+  # Focus: Cryptocurrency, blockchain, and crypto markets
+  # =========================================================================
+  
+  cryptoslate:
+    name: "CryptoSlate"
+    url: "https://cryptoslate.com/feed/"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "excellent"  # 65-75% coverage on Wayback Machine
+    description: "Comprehensive crypto news, analysis, and data"
+    
+  newsbtc:
+    name: "NewsBTC"
+    url: "https://www.newsbtc.com/feed/"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "excellent"  # 70-80% coverage (since 2013!)
+    description: "Bitcoin news, technical analysis, and forecasts"
+    
+  cointelegraph:
+    name: "CoinTelegraph"
+    url: "https://cointelegraph.com/rss"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "excellent"  # 60-70% coverage
+    description: "Leading cryptocurrency news website"
+    
+  decrypt:
+    name: "Decrypt"
+    url: "https://decrypt.co/feed"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "good"  # 50-60% coverage
+    description: "Crypto and blockchain news for mainstream audience"
+    
+  bitcoinmagazine:
+    name: "Bitcoin Magazine"
+    url: "https://bitcoinmagazine.com/.rss/full/"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "moderate"  # 50-60% coverage
+    description: "Oldest Bitcoin-focused news source"
+    
+  bitcoinist:
+    name: "Bitcoinist"
+    url: "https://bitcoinist.com/feed/"
+    category: "crypto_native"
+    enabled: true
+    archive_quality: "good"  # 60-70% coverage
+    description: "Bitcoin and cryptocurrency news"
+  
+  # =========================================================================
+  # MAINSTREAM FINANCIAL NEWS (3 sources)
+  # Focus: Traditional finance perspective on crypto
+  # =========================================================================
+  
+  cnbc_crypto:
+    name: "CNBC Crypto"
+    url: "https://www.cnbc.com/id/10000115/device/rss/rss.html"
+    category: "mainstream_financial"
+    enabled: true
+    archive_quality: "moderate"  # 50-60% coverage
+    description: "CNBC's cryptocurrency coverage"
+    
+  marketwatch:
+    name: "MarketWatch"
+    url: "http://feeds.marketwatch.com/marketwatch/marketpulse/"
+    category: "mainstream_financial"
+    enabled: true
+    archive_quality: "good"  # 50-60% coverage
+    description: "Financial news and market data"
+    
+  yahoo_finance:
+    name: "Yahoo Finance"
+    url: "https://finance.yahoo.com/news/rssindex"
+    category: "mainstream_financial"
+    enabled: true
+    archive_quality: "good"  # 50-60% coverage
+    description: "Financial news and stock market updates"
+  
+  # =========================================================================
+  # GOVERNMENT & REGULATORY SOURCES (2 sources)
+  # Focus: Official government announcements and regulations
+  # =========================================================================
+  
+  fed_news:
+    name: "Federal Reserve News"
+    url: "https://www.federalreserve.gov/feeds/press_all.xml"
+    category: "regulatory"
+    enabled: true
+    archive_quality: "excellent"  # 70-80% coverage
+    description: "Federal Reserve press releases and announcements"
+    
+  sec_news:
+    name: "SEC Press Releases"
+    url: "https://www.sec.gov/news/pressreleases.rss"
+    category: "regulatory"
+    enabled: true
+    archive_quality: "excellent"  # 70-80% coverage
+    description: "SEC enforcement actions and regulatory updates"
+  
+  # =========================================================================
+  # BUSINESS & ANALYSIS (1 source)
+  # Focus: Business perspective and economic analysis
+  # =========================================================================
+  
+  guardian_business:
+    name: "The Guardian Business"
+    url: "https://www.theguardian.com/business/rss"
+    category: "business_analysis"
+    enabled: true
+    archive_quality: "good"  # 50-60% coverage
+    description: "Business news and economic analysis"
+
+# ============================================================================
+# CATEGORY DEFINITIONS
+# ============================================================================
+categories:
+  crypto_native:
+    display_name: "Crypto Native"
+    description: "Cryptocurrency-focused news sources"
+    
+  mainstream_financial:
+    display_name: "Mainstream Financial"
+    description: "Traditional financial news with crypto coverage"
+    
+  regulatory:
+    display_name: "Regulatory"
+    description: "Government and regulatory sources"
+    
+  macro_economic:
+    display_name: "Macro Economic"
+    description: "Macroeconomic news and central bank updates"
+    
+  business_analysis:
+    display_name: "Business Analysis"
+    description: "Business news and economic analysis"
+
+# ============================================================================
+# METADATA
+# ============================================================================
+metadata:
+  total_sources: 12
+  last_updated: "2025-11-05"
+  version: "1.0"
+  notes: |
+    - CoinDesk removed (poor Archive.org coverage)
+    - Replaced with CryptoSlate, NewsBTC, and Bitcoinist
+    - All sources are FREE (no API keys required)
+    - All sources provide RSS feeds
+

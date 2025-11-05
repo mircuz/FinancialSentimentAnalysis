@@ -17,6 +17,21 @@ from tqdm import tqdm
 import json
 from pathlib import Path
 
+# Import centralized configuration
+try:
+    from .config_loader import load_news_sources
+    CONFIG_AVAILABLE = True
+except (ImportError, ValueError):
+    # Fallback for direct script execution
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent))
+        from config_loader import load_news_sources
+        CONFIG_AVAILABLE = True
+    except ImportError:
+        CONFIG_AVAILABLE = False
+        logger.warning("⚠️ Could not import config_loader, using fallback configuration")
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -30,15 +45,61 @@ class CryptoNewsScraper:
     Legal and ethical crypto news aggregator.
     Uses RSS feeds (designed for syndication) and public APIs only.
     No web scraping, no API keys required.
+    
+    Sources are now loaded from centralized config/news_sources.yml
     """
     
-    # RSS feeds - Safe, legal sources only
-    NEWS_SOURCES = {
+    def __init__(self, config_path: Optional[str] = None, delay_between_requests: float = 1.0, timeout: int = 30):
+        """
+        Initialize scraper
+        
+        Args:
+            config_path: Optional path to news_sources.yml config file
+            delay_between_requests: Delay in seconds between requests (rate limiting)
+            timeout: Request timeout in seconds
+        """
+        # Load sources from centralized config
+        if CONFIG_AVAILABLE:
+            try:
+                self._source_config = load_news_sources(config_path)
+                self.NEWS_SOURCES = self._build_news_sources_dict()
+                logger.info(f"✅ Loaded {len(self.NEWS_SOURCES)} sources from config")
+            except Exception as e:
+                logger.warning(f"⚠️ Could not load config, using fallback: {e}")
+                self.NEWS_SOURCES = self._get_fallback_sources()
+                self._source_config = None
+        else:
+            logger.warning("⚠️ Config loader not available, using fallback sources")
+            self.NEWS_SOURCES = self._get_fallback_sources()
+            self._source_config = None
+    
+    def _build_news_sources_dict(self) -> Dict:
+        """Build NEWS_SOURCES dictionary from YAML config"""
+        sources = {}
+        for source_id, config in self._source_config.get_all_sources(enabled_only=True).items():
+            sources[source_id] = {
+                'name': config['name'],
+                'type': 'rss',
+                'url': config['url'],
+                'category': config['category']
+            }
+        return sources
+    
+    def _get_fallback_sources(self) -> Dict:
+        """Fallback sources if config file is not available"""
+        return {
         # === CRYPTO-NATIVE SOURCES (RSS feeds are designed for syndication) ===
-        'coindesk': {
-            'name': 'CoinDesk',
+        # Note: CoinDesk removed - not well archived on Archive.org for historical data
+        'cryptoslate': {
+            'name': 'CryptoSlate',
             'type': 'rss',
-            'url': 'https://www.coindesk.com/arc/outboundfeeds/rss/',
+            'url': 'https://cryptoslate.com/feed/',
+            'category': 'crypto_native'
+        },
+        'newsbtc': {
+            'name': 'NewsBTC',
+            'type': 'rss',
+            'url': 'https://www.newsbtc.com/feed/',
             'category': 'crypto_native'
         },
         'cointelegraph': {
@@ -57,6 +118,12 @@ class CryptoNewsScraper:
             'name': 'Bitcoin Magazine',
             'type': 'rss',
             'url': 'https://bitcoinmagazine.com/.rss/full/',
+            'category': 'crypto_native'
+        },
+        'bitcoinist': {
+            'name': 'Bitcoinist',
+            'type': 'rss',
+            'url': 'https://bitcoinist.com/feed/',
             'category': 'crypto_native'
         },
         
@@ -101,16 +168,9 @@ class CryptoNewsScraper:
             'url': 'https://www.theguardian.com/business/rss',
             'category': 'business_analysis'
         }
-    }
-    
-    def __init__(self, delay_between_requests: float = 1.0, timeout: int = 30):
-        """
-        Initialize the scraper.
+        }
         
-        Args:
-            delay_between_requests: Delay in seconds between requests (rate limiting)
-            timeout: Request timeout in seconds
-        """
+        # Initialize scraper settings
         self.delay = delay_between_requests
         self.timeout = timeout
         
@@ -182,13 +242,15 @@ class CryptoNewsScraper:
             logger.debug(f"Could not parse date '{date_string}': {e}")
             return None
     
-    def scrape_rss_source(self, source_key: str, max_articles: Optional[int] = None) -> List[Dict]:
+    def scrape_rss_source(self, source_key: str, max_articles: Optional[int] = None,
+                          since_timestamp: Optional[datetime] = None) -> List[Dict]:
         """
         Get articles from RSS feed (uses RSS content only, no web scraping).
         
         Args:
             source_key: Key from NEWS_SOURCES dict
             max_articles: Maximum number of articles to get (None = all)
+            since_timestamp: Only fetch articles published after this timestamp (for incremental fetching)
             
         Returns:
             List of article dictionaries
@@ -210,6 +272,8 @@ class CryptoNewsScraper:
         entries = feed.entries[:max_articles] if max_articles else feed.entries
         
         logger.info(f"Found {len(entries)} articles in RSS feed")
+        if since_timestamp:
+            logger.info(f"Filtering articles published after {since_timestamp.isoformat()}")
         
         # Process each entry
         for entry in tqdm(entries, desc=f"Processing {source_config['name']}", unit="article"):
@@ -223,6 +287,19 @@ class CryptoNewsScraper:
                 title = entry.get('title', 'Untitled')
                 published = entry.get('published', entry.get('updated', ''))
                 author = entry.get('author', None)
+                
+                # Parse publication date for filtering
+                publication_date = self.parse_date(published)
+                
+                # Skip if article is older than since_timestamp
+                if since_timestamp and publication_date:
+                    try:
+                        article_dt = datetime.fromisoformat(publication_date)
+                        if article_dt <= since_timestamp:
+                            logger.debug(f"Skipping old article: {title[:50]}... ({publication_date})")
+                            continue
+                    except (ValueError, TypeError) as e:
+                        logger.debug(f"Could not compare dates for filtering: {e}")
                 
                 # Try multiple RSS content fields (in order of preference)
                 text_content = ''
@@ -265,7 +342,7 @@ class CryptoNewsScraper:
                     'text': text_content,  # Enhanced text extraction from RSS
                     'description': summary,
                     'author': author,
-                    'publication_date': self.parse_date(published),
+                    'publication_date': publication_date,
                     'word_count': len(text_content.split()) if text_content else 0,
                     'scraped_at': datetime.now().isoformat()
                 }
@@ -284,7 +361,8 @@ class CryptoNewsScraper:
         return articles
     
     def scrape_all_sources(self, max_articles_per_source: Optional[int] = 10, 
-                          categories: Optional[List[str]] = None) -> Dict:
+                          categories: Optional[List[str]] = None,
+                          since_timestamp: Optional[datetime] = None) -> Dict:
         """
         Get articles from all configured sources.
         
@@ -293,6 +371,7 @@ class CryptoNewsScraper:
             categories: List of categories to include (None = all)
                        Options: 'crypto_native', 'mainstream_financial', 
                                'macro_economic', 'regulatory', 'business_analysis'
+            since_timestamp: Only fetch articles published after this timestamp (for incremental fetching)
             
         Returns:
             Dictionary with articles organized by source
@@ -300,6 +379,8 @@ class CryptoNewsScraper:
         logger.info("Starting crypto news aggregation...")
         logger.info(f"Max articles per source: {max_articles_per_source or 'unlimited'}")
         logger.info("Using RSS feeds only (no web scraping) - legal and fast!")
+        if since_timestamp:
+            logger.info(f"Incremental mode: fetching articles since {since_timestamp.isoformat()}")
         
         # Filter sources by category if specified
         sources_to_fetch = {}
@@ -323,7 +404,7 @@ class CryptoNewsScraper:
         
         # Fetch from each source
         for source_key in sources_to_fetch.keys():
-            articles = self.scrape_rss_source(source_key, max_articles_per_source)
+            articles = self.scrape_rss_source(source_key, max_articles_per_source, since_timestamp)
             all_articles['articles_by_source'][source_key] = articles
             all_articles['all_articles'].extend(articles)
             

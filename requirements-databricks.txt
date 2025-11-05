@@ -27,6 +27,7 @@ sentencepiece>=0.1.99         # Tokenizer support (REQUIRED)
 # ============================================
 tqdm>=4.66.0                  # Progress bars (REQUIRED)
 python-dotenv>=1.0.0          # Environment variables
+pyyaml>=6.0.1                 # Configuration management (REQUIRED)
 
 # ============================================
 # DATA PROCESSING

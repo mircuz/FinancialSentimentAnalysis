@@ -1,0 +1,22 @@
+# Core dependencies
+torch>=2.0.0
+transformers>=4.30.0
+feedparser>=6.0.10
+beautifulsoup4>=4.12.0
+python-dateutil>=2.8.2
+requests>=2.31.0
+tqdm>=4.65.0
+
+# Configuration management
+pyyaml>=6.0.1
+
+# Redis (for local deployment)
+redis>=4.5.0
+
+# Optional: for local development
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Databricks-specific packages are pre-installed in Databricks Runtime
+# (pyspark, delta-spark, mlflow, etc.)
+
