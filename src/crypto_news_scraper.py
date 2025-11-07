@@ -58,6 +58,10 @@ class CryptoNewsScraper:
             delay_between_requests: Delay in seconds between requests (rate limiting)
             timeout: Request timeout in seconds
         """
+        # Set scraper settings
+        self.delay = delay_between_requests
+        self.timeout = timeout
+        
         # Load sources from centralized config
         if CONFIG_AVAILABLE:
             try:
@@ -169,10 +173,6 @@ class CryptoNewsScraper:
             'category': 'business_analysis'
         }
         }
-        
-        # Initialize scraper settings
-        self.delay = delay_between_requests
-        self.timeout = timeout
         
         # Configure requests session with proper headers
         self.session = requests.Session()
